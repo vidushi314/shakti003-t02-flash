@@ -1,0 +1,51 @@
+# SHAKTI SoC on the VSDSquadron FM kit (iCE40UP5K-SG48).
+# Pin numbers follow VSDSquadronFM.pcf from github.com/vsdip/VSDSquadron_FM_Kit.
+# Clock: internal HFOSC (no pin). Reset: power-on only (no pin).
+
+# UART TX to the CH340 RXD (115200 8N1). PMOD pin 1.
+set_io uart_tx   38
+
+# RGB LED (SB_RGBA_DRV)
+set_io led_green 39
+set_io led_blue  40
+set_io led_red   41
+
+# User LEDs (active-low on the board; software writes 1 = on)
+set_io led0 13
+set_io led1 18
+set_io led2 19
+set_io led3 21
+
+# Passive buzzer and servo
+set_io buzzer 2
+set_io servo  3
+
+# Push buttons and toggle switches (active-high)
+set_io sw0 9
+set_io sw1 10
+set_io sw2 11
+set_io sw3 12
+set_io sw_tog0 4
+set_io sw_tog1 6
+
+# 7-segment display (active-low on the board; software writes 1 = lit)
+set_io seg_a 32
+set_io seg_b 31
+set_io seg_c 28
+set_io seg_d 27
+set_io seg_e 26
+set_io seg_f 25
+set_io seg_g 23
+set_io dig0  35
+set_io dig1  34
+
+# General-purpose I/O with internal pull-ups (PMOD 2..8, OLED I2C)
+set_io pmod2 42
+set_io pmod3 43
+set_io pmod4 44
+set_io pmod5 45
+set_io pmod6 46
+set_io pmod7 47
+set_io pmod8 48
+set_io oled_scl 36
+set_io oled_sda 37
