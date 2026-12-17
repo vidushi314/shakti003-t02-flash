@@ -1,0 +1,13 @@
+# T02 Flash RTL source list (paths relative to repository root)
+verilog/rtl/flash/shakti003_flash_mem.v
+verilog/rtl/flash/shakti003_flash_fifo.v
+verilog/rtl/flash/shakti003_flash_prefetch.v
+verilog/rtl/flash/shakti003_flash_spi.v
+verilog/rtl/flash/shakti003_flash_scheduler.v
+verilog/rtl/flash/shakti003_flash_xip.v
+verilog/rtl/flash/shakti003_flash_cmd.v
+verilog/rtl/flash/shakti003_flash_uid.v
+verilog/rtl/flash/shakti003_flash_reg_bank.v
+verilog/rtl/flash/shakti003_flash_read_router.v
+verilog/rtl/flash/shakti003_flash_axi.v
+verilog/rtl/flash/shakti003_flash.v
