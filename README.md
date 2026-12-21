@@ -14,6 +14,19 @@ This file is the **repository landing page**. The detailed technical source of t
 
 ---
 
+## Current development status — Week 1 bring-up
+
+| Item | Status |
+|---|---|
+| T02 architecture and frozen RTL interfaces | Documented |
+| Reusable descriptor-driven SPI master | Initial RTL implementation added; simulation pending |
+| Week 1 `0x03` read-request adapter | Initial RTL implementation added; simulation pending |
+| W25Q32JV behavioural model and self-checking testbench | Pending |
+| FPGA-fabric access to configuration-SPI pins | Hardware validation gate |
+| Physical Flash read through the FPGA fabric | Pending |
+
+The two Week 1 RTL files are initial implementations, not yet simulation-verified or board-validated. Do not treat the Week 1 acceptance criteria as met until the behavioural model/testbench passes and the physical Flash bus ownership and pin-access gates have evidence.
+
 ## Project objectives
 
 T02 is responsible for delivering the following capabilities:
@@ -120,9 +133,10 @@ All T02 synthesizable RTL belongs under `verilog/rtl/flash/`. Each module is in 
 | `shakti003_flash_uid` | `shakti003_flash_uid.v` | UID, JEDEC ID and status-register reads |
 | `shakti003_flash_scheduler` | `shakti003_flash_scheduler.v` | Selects XIP, command or UID transactions and routes streams/completion |
 | `shakti003_flash_spi` | `shakti003_flash_spi.v` | SPI SCK/CS/MOSI/MISO transaction engine |
+| `shakti003_flash_read_controller` | `shakti003_flash_read_controller.v` | Week 1 standalone Read Data (`0x03`) request adapter |
 | `shakti003_flash_mem` | `shakti003_flash_mem.v` | Page-program staging memory wrapper |
 
-The current skeleton files define module boundaries and ports only; they are not complete functional RTL. See the interface specification before implementing or changing a module.
+The SPI master and Week 1 read-request adapter now have initial RTL implementations. The remaining skeleton files still define module boundaries and ports only. The Week 1 SPI/read RTL has not yet passed simulation or board validation. See the interface specification before implementing or changing a module.
 
 ## Repository layout
 
