@@ -184,6 +184,7 @@ Programming the application is distinct from programming the FPGA bitstream. Wee
 | UID/status reader | `shakti003_flash_uid.v` | Reads 64-bit UID, JEDEC ID and status-register snapshots |
 | SPI scheduler | `shakti003_flash_scheduler.v` | Selects XIP, command or UID transaction; routes byte streams and completion to the owner |
 | SPI master | `shakti003_flash_spi.v` | Generates SCK/CS, shifts MOSI, samples MISO and executes one transaction |
+| Week 1 read adapter | `shakti003_flash_read_controller.v` | Standalone `0x03` read client for Week 1 simulation/board smoke tests; later clients use the scheduler directly |
 | Memory wrapper | `shakti003_flash_mem.v` | 256-byte page-program staging memory; isolates memory inference for later macro replacement |
 
 Small logic such as IRQ status latching can remain inside the register bank/top module; it does not require a separate RTL file unless integration benefits from it.
@@ -457,9 +458,11 @@ Every test folder contains `<test>_tb.v`, a firmware C test where applicable, an
 - Create a behavioural W25Q32JV model for the testbench.
 
 **Files**
-- `verilog/rtl/flash/*.v`
-- `verilog/dv/flash_read/`
-- `verilog/includes/includes.rtl.flash`
+- `verilog/rtl/flash/shakti003_flash_spi.v` — reusable descriptor-driven SPI transaction engine.
+- `verilog/rtl/flash/shakti003_flash_read_controller.v` — Week 1 adapter for Read Data (`0x03`).
+- `verilog/dv/flash_read/` — behavioural Flash model and self-checking tests (to be added).
+- `verilog/includes/includes.rtl.flash.week1` — standalone Week 1 compile list.
+- `verilog/includes/includes.rtl.flash` — production T02 source list; retains the generic SPI engine entry.
 
 **Tests**
 - Read a known byte pattern from several physical addresses in simulation.
@@ -624,4 +627,27 @@ T02 is complete when:
 
 **Architecture owner:** T02  
 **Top module:** `shakti003_flash`  
-**Next engineering activity:** freeze the internal module ports against this architecture, then implement the Week 1 SPI read path and behavioural Flash model.
+**Current engineering activity:** initial Week 1 SPI engine and read-adapter RTL have been added on `feature/week1-spi-read`. Behavioural Flash modelling, self-checking simulation, waveform review and board-level fabric access remain pending.
+
+---
+
+## Week 1 implementation log — 21 December 2026
+
+### Initial RTL files added
+
+- `verilog/rtl/flash/shakti003_flash_spi.v` — reusable descriptor-driven SPI engine. It supports opcode, optional 24-bit address, optional dummy bytes, TX/RX byte streams, Mode 0 timing, MSB-first shifting, ready/valid backpressure and synchronous `clk_en` pause behaviour.
+- `verilog/rtl/flash/shakti003_flash_read_controller.v` — Week 1 read-only adapter. It captures an address and length, then issues W25Q32JV Read Data (`0x03`) with a 24-bit address and RX payload.
+- `verilog/includes/includes.rtl.flash.week1` — standalone source list for compiling the Week 1 adapter and SPI engine.
+
+### Verification status
+
+| Check | Status |
+|---|---|
+| Source files and interfaces aligned to Verilog-2005 T02 conventions | Initial implementation added; compile/lint still required |
+| W25Q32JV behavioural model | Pending |
+| Self-checking Icarus Verilog testbench | Pending |
+| Mode 0 timing and MSB-first waveform review | Pending |
+| Backpressure, reset and 1/256-byte boundary tests | Pending |
+| Physical FPGA-fabric read of the onboard Flash | Pending; configuration-pin access and bus ownership must be verified first |
+
+The source addition is **not** a Week 1 acceptance sign-off. Do not mark the reader verified until the behavioural model/testbench passes and the hardware read path is demonstrated under the board-validation gates in Section 16. Do not run destructive erase/program operations as part of this read-only milestone.

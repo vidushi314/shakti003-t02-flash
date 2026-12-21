@@ -848,6 +848,52 @@ module shakti003_flash_spi #(
 - `SPI_HALF_PERIOD_CLKS` is the number of `clk` cycles per SCK half-period. At a 12 MHz system clock, value 6 gives a nominal 1 MHz SCK.
 - When `clk_en=0`, freeze the transaction state and hold output levels. Reset must force CS# HIGH and SCK LOW.
 
+### 12.4 Week 1 read-request adapter: `shakti003_flash_read_controller`
+
+**File:** `verilog/rtl/flash/shakti003_flash_read_controller.v`  
+**Role:** A small Week 1 client wrapper for standalone SPI-read simulation and board smoke testing. It is not the production XIP/register decoder or the shared scheduler. Later XIP, command and UID clients use the generic SPI descriptor interface directly through `shakti003_flash_scheduler`.
+
+#### Port declaration
+
+```verilog
+module shakti003_flash_read_controller #(
+    parameter integer SPI_HALF_PERIOD_CLKS = 6
+)(
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire        clk_en,
+
+    input  wire        req_valid,
+    output wire        req_ready,
+    input  wire [23:0] req_addr,
+    input  wire [8:0]  req_length,
+
+    output wire [7:0]  data_out,
+    output wire        data_valid,
+    input  wire        data_ready,
+
+    output wire        busy,
+    output reg         done,
+    output reg         error,
+
+    output wire        flash_cs_n,
+    output wire        flash_sck,
+    output wire        flash_mosi,
+    input  wire        flash_miso
+);
+```
+
+#### Behaviour
+
+- Accept one read request when `req_valid && req_ready` is sampled on a rising edge with `clk_en=1`.
+- Latch the 24-bit address and 9-bit byte count at request acceptance.
+- A length of 1-256 bytes is valid. A zero-length or greater-than-256-byte request is accepted and reported with a one-cycle `error` pulse without asserting CS#.
+- Issue the generic SPI descriptor `opcode=8'h03`, `addr_en=1`, `dummy_bytes=0`, `data_dir=2'b10`, and `data_len=req_length`.
+- Forward the SPI RX stream as `data_out/data_valid`; only consume a byte when `data_valid && data_ready`.
+- `done` pulses after the SPI engine has deasserted CS# and reports `txn_done`; `error` pulses on an invalid length or SPI transaction error.
+- The adapter uses no transmit payload. The SPI engine drives `8'hFF` on MOSI during the RX payload phase.
+- When `clk_en=0`, controller state and handshake progression pause.
+
 ---
 
 ## 13. FIFO utility: `shakti003_flash_fifo`

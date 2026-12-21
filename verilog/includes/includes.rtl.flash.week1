@@ -1,0 +1,5 @@
+# Standalone Week 1 read-path RTL source list (paths relative to repository root).
+# Use for the read-controller unit test / FPGA smoke-test wrapper.
+# The production T02 hierarchy retains includes.rtl.flash and the shared scheduler.
+verilog/rtl/flash/shakti003_flash_spi.v
+verilog/rtl/flash/shakti003_flash_read_controller.v
